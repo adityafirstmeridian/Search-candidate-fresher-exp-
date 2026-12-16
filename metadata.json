@@ -1,0 +1,6 @@
+{
+  "name": "Jobcheck - Candidate Search & Talent Discovery Portal",
+  "description": "Enterprise recruitment platform for screening, filtering, and discovering top talent across 5 Lakh+ profiles with multi-field search and dedicated results intelligence.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
