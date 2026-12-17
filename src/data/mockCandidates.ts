@@ -870,13 +870,14 @@ export function filterAndScoreCandidates(
       let score = 100;
       const reasons: string[] = [];
       let isDisqualified = false;
+      const isFresherSearch = filters.candidateType === 'freshers';
+      let fresherAppliedWeight = 0;
+      let fresherMatchedWeight = 0;
 
       // 0. Candidate Classification: Freshers vs Experience
-      if (filters.candidateType === 'freshers') {
+      if (isFresherSearch) {
         if (candidate.totalExperienceYears > 0 || (candidate.experienceHistory && candidate.experienceHistory.length > 0)) {
           isDisqualified = true;
-        } else {
-          reasons.push('Fresher (No Work Experience)');
         }
       } else if (filters.candidateType === 'experience') {
         if (candidate.totalExperienceYears <= 0) {
@@ -994,7 +995,7 @@ export function filterAndScoreCandidates(
         }
       }
 
-      // 5. Preferred Location
+      // 5. Preferred Location (Weight: 15% for Freshers)
       if (filters.preferredLocations.length > 0) {
         const matchesLocation = filters.preferredLocations.some((loc) => {
           const locLower = loc.toLowerCase();
@@ -1005,7 +1006,13 @@ export function filterAndScoreCandidates(
           );
         });
 
-        if (!matchesLocation) {
+        if (isFresherSearch) {
+          fresherAppliedWeight += 15;
+          if (matchesLocation) {
+            fresherMatchedWeight += 15;
+            reasons.push(`Location matches: ${candidate.currentLocation}`);
+          }
+        } else if (!matchesLocation) {
           isDisqualified = true;
         } else {
           reasons.push(`Location matches: ${candidate.currentLocation}`);
@@ -1045,19 +1052,32 @@ export function filterAndScoreCandidates(
         }
       }
 
-      // 8. Education & Year of Passing (supports multiple years)
-      if (filters.yearsOfPassing && filters.yearsOfPassing.length > 0) {
-        if (!filters.yearsOfPassing.includes(candidate.yearOfPassing)) {
-          isDisqualified = true;
+      // 8. Education & Year of Passing (supports multiple years; Weight: 20% for Freshers)
+      const hasYearsArray = Boolean(filters.yearsOfPassing && filters.yearsOfPassing.length > 0);
+      const hasYearRange = typeof filters.minYearOfPassing === 'number' || typeof filters.maxYearOfPassing === 'number';
+      if (hasYearsArray || hasYearRange) {
+        let matchesYear = true;
+        if (hasYearsArray) {
+          matchesYear = filters.yearsOfPassing!.includes(candidate.yearOfPassing);
         } else {
+          if (typeof filters.minYearOfPassing === 'number' && candidate.yearOfPassing < filters.minYearOfPassing) {
+            matchesYear = false;
+          }
+          if (typeof filters.maxYearOfPassing === 'number' && candidate.yearOfPassing > filters.maxYearOfPassing) {
+            matchesYear = false;
+          }
+        }
+
+        if (isFresherSearch) {
+          fresherAppliedWeight += 20;
+          if (matchesYear) {
+            fresherMatchedWeight += 20;
+            reasons.push(`Year of Passing: ${candidate.yearOfPassing}`);
+          }
+        } else if (!matchesYear) {
+          isDisqualified = true;
+        } else if (hasYearsArray) {
           reasons.push(`Year of Passing: ${candidate.yearOfPassing}`);
-        }
-      } else {
-        if (typeof filters.minYearOfPassing === 'number' && candidate.yearOfPassing < filters.minYearOfPassing) {
-          isDisqualified = true;
-        }
-        if (typeof filters.maxYearOfPassing === 'number' && candidate.yearOfPassing > filters.maxYearOfPassing) {
-          isDisqualified = true;
         }
       }
       if (filters.tier1Only && !candidate.isTier1College) {
@@ -1101,11 +1121,11 @@ export function filterAndScoreCandidates(
           'PG': 6
         };
         const candidateRank = EDU_RANKS[candidate.minEducationLevel] || 5;
-        if (filters.candidateType === 'freshers') {
+        if (isFresherSearch) {
+          fresherAppliedWeight += 20;
           const matchesQual = activeEducations.some((edu) => candidateRank === (EDU_RANKS[edu] || 1));
-          if (!matchesQual) {
-            isDisqualified = true;
-          } else {
+          if (matchesQual) {
+            fresherMatchedWeight += 20;
             reasons.push(`Qualification: ${candidate.minEducationLevel}`);
           }
         } else {
@@ -1118,7 +1138,7 @@ export function filterAndScoreCandidates(
         }
       }
 
-      // 9b2. Specialization Filter (supports multiple specializations)
+      // 9b2. Specialization Filter (supports multiple specializations; Weight: 20% for Freshers)
       const activeSpecs =
         filters.specializations && filters.specializations.length > 0
           ? filters.specializations
@@ -1133,7 +1153,13 @@ export function filterAndScoreCandidates(
             candidate.degree.toLowerCase().includes(specQuery)
           );
         });
-        if (!matchesSpec) {
+        if (isFresherSearch) {
+          fresherAppliedWeight += 20;
+          if (matchesSpec) {
+            fresherMatchedWeight += 20;
+            reasons.push(`Specialization: ${candidate.specialization}`);
+          }
+        } else if (!matchesSpec) {
           isDisqualified = true;
         } else {
           reasons.push(`Specialization: ${candidate.specialization}`);
@@ -1151,17 +1177,24 @@ export function filterAndScoreCandidates(
         }
       }
 
-      // 9b3. Job Preferences (Full-time, Part-time, Internship)
+      // 9b3. Job Preferences (Full-time, Part-time, Internship; Weight: 10% for Freshers)
       if (filters.employmentTypes && filters.employmentTypes.length > 0) {
         const candPref = candidate.jobPreference || 'Full-time';
-        if (!filters.employmentTypes.includes(candPref)) {
+        const matchesJobPref = filters.employmentTypes.includes(candPref);
+        if (isFresherSearch) {
+          fresherAppliedWeight += 10;
+          if (matchesJobPref) {
+            fresherMatchedWeight += 10;
+            reasons.push(`Job Preference: ${candPref}`);
+          }
+        } else if (!matchesJobPref) {
           isDisqualified = true;
         } else {
           reasons.push(`Job Preference: ${candPref}`);
         }
       }
 
-      // 9c. College / University Filter
+      // 9c. College / University Filter (Weight: 15% for Freshers)
       const activeColleges = filters.colleges.map((c) => c.trim()).filter(Boolean);
       if (activeColleges.length > 0) {
         const candidateCollegeLower = candidate.college.toLowerCase();
@@ -1169,7 +1202,13 @@ export function filterAndScoreCandidates(
           candidateCollegeLower.includes(c.toLowerCase()) ||
           c.toLowerCase().includes(candidateCollegeLower)
         );
-        if (!matchesCollege) {
+        if (isFresherSearch) {
+          fresherAppliedWeight += 15;
+          if (matchesCollege) {
+            fresherMatchedWeight += 15;
+            reasons.push(`College: ${candidate.college}`);
+          }
+        } else if (!matchesCollege) {
           isDisqualified = true;
         } else {
           reasons.push(`College: ${candidate.college}`);
@@ -1223,8 +1262,25 @@ export function filterAndScoreCandidates(
         }
       }
 
+      if (isFresherSearch && fresherAppliedWeight > 0 && fresherMatchedWeight === 0) {
+        return null;
+      }
+
       if (isDisqualified) {
         return null;
+      }
+
+      if (isFresherSearch) {
+        const fresherMatchPercent =
+          fresherAppliedWeight > 0
+            ? Math.round((fresherMatchedWeight / fresherAppliedWeight) * 100)
+            : 100;
+
+        return {
+          ...candidate,
+          matchScore: fresherMatchPercent,
+          matchReasons: reasons.length > 0 ? reasons : ['Fresher (No Work Experience)']
+        };
       }
 
       // Add default positive indicators
@@ -1242,6 +1298,15 @@ export function filterAndScoreCandidates(
       };
     })
     .filter((c): c is NonNullable<typeof c> => c !== null);
+
+  if (filters.candidateType === 'freshers') {
+    scored.sort((a, b) => {
+      if (b.matchScore !== a.matchScore) {
+        return b.matchScore - a.matchScore;
+      }
+      return a.lastActiveDaysAgo - b.lastActiveDaysAgo;
+    });
+  }
 
   // Simulated total matching in huge talent pool (5 Lakh+)
   const scaleMultiplier = scored.length > 0 ? Math.floor(scored.length * 12.5) : 0;
