@@ -1351,9 +1351,10 @@ export const SAMPLE_SAVED_SEARCHES: { id: string; name: string; filters: SearchF
     filters: {
       ...DEFAULT_FILTERS,
       candidateType: 'freshers',
-      includeFreshers: true,
-      minYearOfPassing: 2024,
-      maxYearOfPassing: 2024
+      preferredLocations: ['Bengaluru', 'Pune'],
+      minEducations: ['UG'],
+      yearsOfPassing: [2024],
+      employmentTypes: ['Full-time']
     }
   }
 ];

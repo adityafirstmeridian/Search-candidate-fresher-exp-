@@ -336,7 +336,7 @@ export const SearchPage: React.FC<SearchPageProps> = ({
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  // Sample recent search queries matching the authentic Jobcheck right panel
+  // Sample recent search queries for Experience mode
   const [recentSearches] = useState([
     {
       id: 'rec-1',
@@ -400,21 +400,102 @@ export const SearchPage: React.FC<SearchPageProps> = ({
     },
     {
       id: 'rec-4',
-      skills: 'Java, Academic Projects',
-      location: 'N/A',
-      experience: '0 yrs (Fresher)',
-      annualCtc: 'NA - NA',
-      candidateType: 'freshers' as const,
-      notice: 'Immediate',
+      skills: 'DevOps, Kubernetes, AWS',
+      location: 'Pune, Mumbai',
+      experience: '5 - 9 yrs',
+      annualCtc: '20 - 35 LPA',
+      candidateType: 'experience' as const,
+      notice: '≤ 30 Days',
+      filters: {
+        ...DEFAULT_FILTERS,
+        candidateType: 'experience' as const,
+        skills: ['AWS', 'Kubernetes'],
+        preferredLocations: ['Pune', 'Mumbai'],
+        minExperience: 5,
+        maxExperience: 9,
+        minCtc: 20,
+        maxCtc: 35,
+        noticePeriods: [0, 15, 30]
+      }
+    }
+  ]);
+
+  // Sample recent search queries for Freshers mode
+  const [fresherRecentSearches] = useState([
+    {
+      id: 'frec-1',
+      location: 'Bengaluru, Pune',
+      qualification: 'UG',
+      specialization: 'B.Tech Computer Science',
+      yearOfPassing: '2025, 2026',
+      college: 'RV College of Engineering, PES University',
+      jobPreference: 'Full-time',
       filters: {
         ...DEFAULT_FILTERS,
         candidateType: 'freshers' as const,
-        skills: ['Java'],
-        includeFreshers: true,
-        minExperience: 0,
-        maxExperience: 0,
-        minYearOfPassing: 2024,
-        maxYearOfPassing: 2024
+        preferredLocations: ['Bengaluru', 'Pune'],
+        minEducations: ['UG'],
+        specializations: ['B.Tech Computer Science'],
+        yearsOfPassing: [2025, 2026],
+        colleges: ['RV College of Engineering', 'PES University'],
+        employmentTypes: ['Full-time']
+      }
+    },
+    {
+      id: 'frec-2',
+      location: 'Hyderabad, Chennai',
+      qualification: 'PG',
+      specialization: 'MCA, M.Sc. Data Science',
+      yearOfPassing: '2025, 2027',
+      college: 'Manipal Academy of Higher Education',
+      jobPreference: 'Full-time',
+      filters: {
+        ...DEFAULT_FILTERS,
+        candidateType: 'freshers' as const,
+        preferredLocations: ['Hyderabad', 'Chennai'],
+        minEducations: ['PG'],
+        specializations: ['MCA', 'M.Sc. Data Science'],
+        yearsOfPassing: [2025, 2027],
+        colleges: ['Manipal Academy of Higher Education'],
+        employmentTypes: ['Full-time']
+      }
+    },
+    {
+      id: 'frec-3',
+      location: 'Delhi, Gurugram, Noida',
+      qualification: 'UG, PG',
+      specialization: 'BBA, MBA Marketing, MBA HR',
+      yearOfPassing: '2024, 2025',
+      college: 'Delhi University, Amity University',
+      jobPreference: 'Full-time, Internship',
+      filters: {
+        ...DEFAULT_FILTERS,
+        candidateType: 'freshers' as const,
+        preferredLocations: ['Delhi', 'Gurugram', 'Noida'],
+        minEducations: ['UG', 'PG'],
+        specializations: ['BBA', 'MBA Marketing', 'MBA HR'],
+        yearsOfPassing: [2024, 2025],
+        colleges: ['Delhi University', 'Amity University'],
+        employmentTypes: ['Full-time', 'Internship']
+      }
+    },
+    {
+      id: 'frec-4',
+      location: 'Bengaluru, Mysuru',
+      qualification: 'Diploma, ITI',
+      specialization: 'Mechanical Engineering, Electrical Engineering',
+      yearOfPassing: '2024, 2026',
+      college: 'Government Polytechnic Bengaluru, ITI Bengaluru',
+      jobPreference: 'Full-time, Part-time',
+      filters: {
+        ...DEFAULT_FILTERS,
+        candidateType: 'freshers' as const,
+        preferredLocations: ['Bengaluru', 'Mysuru'],
+        minEducations: ['Diploma', 'ITI'],
+        specializations: ['Mechanical Engineering', 'Electrical Engineering'],
+        yearsOfPassing: [2024, 2026],
+        colleges: ['Government Polytechnic Bengaluru', 'ITI Bengaluru'],
+        employmentTypes: ['Full-time', 'Part-time']
       }
     }
   ]);
@@ -1538,87 +1619,178 @@ export const SearchPage: React.FC<SearchPageProps> = ({
               </div>
             </div>
 
-            {/* List of Query Cards (Exact layout from the user screenshot) */}
+            {/* List of Query Cards (Experience vs Freshers layout) */}
             <div className="space-y-3.5">
               {rightTab === 'recent' ? (
-                recentSearches.map((item) => (
-                  <div
-                    key={item.id}
-                    className="bg-[#FAF7F2] border border-[#EBE5D8] rounded-md p-4 relative hover:border-[#265a7d]/40 transition-all shadow-2xs hover:shadow-xs group"
-                  >
-                    <div className="space-y-1 text-xs text-slate-800">
-                      <div>
-                        <span className="text-slate-500 font-normal">SKILLS: </span>
-                        <span className="font-bold text-slate-900">{item.skills}</span>
+                filters.candidateType === 'freshers' ? (
+                  fresherRecentSearches.map((item) => (
+                    <div
+                      key={item.id}
+                      className="bg-[#FAF7F2] border border-[#EBE5D8] rounded-md p-4 relative hover:border-[#265a7d]/40 transition-all shadow-2xs hover:shadow-xs group"
+                    >
+                      <div className="space-y-1 text-xs text-slate-800">
+                        <div>
+                          <span className="text-slate-500 font-normal">PREFERRED LOCATION: </span>
+                          <span className="font-bold text-slate-900">{item.location}</span>
+                        </div>
+                        <div>
+                          <span className="text-slate-500 font-normal">QUALIFICATION: </span>
+                          <span className="font-semibold text-slate-800">{item.qualification}</span>
+                        </div>
+                        <div>
+                          <span className="text-slate-500 font-normal">SPECIALIZATION: </span>
+                          <span className="font-semibold text-slate-800">{item.specialization}</span>
+                        </div>
+                        <div>
+                          <span className="text-slate-500 font-normal">YEAR OF PASSING: </span>
+                          <span className="font-semibold text-slate-800">{item.yearOfPassing}</span>
+                        </div>
+                        <div>
+                          <span className="text-slate-500 font-normal">COLLEGE: </span>
+                          <span className="font-semibold text-slate-800">{item.college}</span>
+                        </div>
+                        <div>
+                          <span className="text-slate-500 font-normal">JOB PREFERENCE: </span>
+                          <span className="font-semibold text-slate-800">{item.jobPreference}</span>
+                        </div>
                       </div>
-                      <div>
-                        <span className="text-slate-500 font-normal">LOCATION: </span>
-                        <span className="font-semibold text-slate-800">{item.location}</span>
-                      </div>
-                      <div>
-                        <span className="text-slate-500 font-normal">EXPERIENCE: </span>
-                        <span className="font-semibold text-slate-800">{item.experience}</span>
-                      </div>
-                      <div>
-                        <span className="text-slate-500 font-normal">ANNUAL CTC: </span>
-                        <span className="font-semibold text-slate-800">{item.annualCtc}</span>
-                      </div>
-                    </div>
 
-                    {/* Apply Search Button (Deep teal button in bottom-right) */}
-                    <div className="flex justify-end mt-2">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          onChangeFilters(item.filters);
-                          onExecuteSearch();
-                        }}
-                        className="px-4 py-1.5 bg-[#265a7d] hover:bg-[#1f4864] text-white rounded text-xs font-semibold transition-colors shadow-2xs"
-                      >
-                        Apply search
-                      </button>
+                      {/* Apply Search Button (Deep teal button in bottom-right) */}
+                      <div className="flex justify-end mt-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            onChangeFilters(item.filters);
+                            onExecuteSearch();
+                          }}
+                          className="px-4 py-1.5 bg-[#265a7d] hover:bg-[#1f4864] text-white rounded text-xs font-semibold transition-colors shadow-2xs"
+                        >
+                          Apply search
+                        </button>
+                      </div>
                     </div>
-                  </div>
-                ))
+                  ))
+                ) : (
+                  recentSearches.map((item) => (
+                    <div
+                      key={item.id}
+                      className="bg-[#FAF7F2] border border-[#EBE5D8] rounded-md p-4 relative hover:border-[#265a7d]/40 transition-all shadow-2xs hover:shadow-xs group"
+                    >
+                      <div className="space-y-1 text-xs text-slate-800">
+                        <div>
+                          <span className="text-slate-500 font-normal">SKILLS: </span>
+                          <span className="font-bold text-slate-900">{item.skills}</span>
+                        </div>
+                        <div>
+                          <span className="text-slate-500 font-normal">LOCATION: </span>
+                          <span className="font-semibold text-slate-800">{item.location}</span>
+                        </div>
+                        <div>
+                          <span className="text-slate-500 font-normal">EXPERIENCE: </span>
+                          <span className="font-semibold text-slate-800">{item.experience}</span>
+                        </div>
+                        <div>
+                          <span className="text-slate-500 font-normal">ANNUAL CTC: </span>
+                          <span className="font-semibold text-slate-800">{item.annualCtc}</span>
+                        </div>
+                      </div>
+
+                      {/* Apply Search Button (Deep teal button in bottom-right) */}
+                      <div className="flex justify-end mt-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            onChangeFilters(item.filters);
+                            onExecuteSearch();
+                          }}
+                          className="px-4 py-1.5 bg-[#265a7d] hover:bg-[#1f4864] text-white rounded text-xs font-semibold transition-colors shadow-2xs"
+                        >
+                          Apply search
+                        </button>
+                      </div>
+                    </div>
+                  ))
+                )
               ) : (
-                savedSearches.map((item) => (
-                  <div
-                    key={item.id}
-                    className="bg-[#FAF7F2] border border-[#EBE5D8] rounded-md p-4 relative hover:border-[#265a7d]/40 transition-all shadow-2xs hover:shadow-xs"
-                  >
-                    <div className="text-xs font-bold text-slate-900 mb-2">{item.name}</div>
-                    <div className="space-y-1 text-xs text-slate-800">
-                      <div>
-                        <span className="text-slate-500 font-normal">SKILLS: </span>
-                        <span className="font-bold text-slate-900">
-                          {item.filters.skills.join(', ') || 'Any'}
-                        </span>
-                      </div>
-                      <div>
-                        <span className="text-slate-500 font-normal">LOCATION: </span>
-                        <span className="font-semibold text-slate-800">
-                          {item.filters.preferredLocations.join(', ') || 'N/A'}
-                        </span>
-                      </div>
-                      <div>
-                        <span className="text-slate-500 font-normal">EXPERIENCE: </span>
-                        <span className="font-semibold text-slate-800">
-                          {item.filters.minExperience || 0} - {item.filters.maxExperience || 'Max'} yrs
-                        </span>
-                      </div>
-                    </div>
+                savedSearches
+                  .filter((item) =>
+                    filters.candidateType === 'freshers'
+                      ? item.filters.candidateType === 'freshers'
+                      : item.filters.candidateType !== 'freshers'
+                  )
+                  .map((item) => (
+                    <div
+                      key={item.id}
+                      className="bg-[#FAF7F2] border border-[#EBE5D8] rounded-md p-4 relative hover:border-[#265a7d]/40 transition-all shadow-2xs hover:shadow-xs"
+                    >
+                      <div className="text-xs font-bold text-slate-900 mb-2">{item.name}</div>
+                      {item.filters.candidateType === 'freshers' ? (
+                        <div className="space-y-1 text-xs text-slate-800">
+                          <div>
+                            <span className="text-slate-500 font-normal">PREFERRED LOCATION: </span>
+                            <span className="font-bold text-slate-900">
+                              {item.filters.preferredLocations.join(', ') || 'Any'}
+                            </span>
+                          </div>
+                          <div>
+                            <span className="text-slate-500 font-normal">QUALIFICATION: </span>
+                            <span className="font-semibold text-slate-800">
+                              {(item.filters.minEducations && item.filters.minEducations.length > 0
+                                ? item.filters.minEducations.join(', ')
+                                : item.filters.minEducation) || 'Any'}
+                            </span>
+                          </div>
+                          <div>
+                            <span className="text-slate-500 font-normal">YEAR OF PASSING: </span>
+                            <span className="font-semibold text-slate-800">
+                              {(item.filters.yearsOfPassing && item.filters.yearsOfPassing.length > 0
+                                ? item.filters.yearsOfPassing.join(', ')
+                                : item.filters.minYearOfPassing) || 'Any'}
+                            </span>
+                          </div>
+                          {item.filters.employmentTypes.length > 0 && (
+                            <div>
+                              <span className="text-slate-500 font-normal">JOB PREFERENCE: </span>
+                              <span className="font-semibold text-slate-800">
+                                {item.filters.employmentTypes.join(', ')}
+                              </span>
+                            </div>
+                          )}
+                        </div>
+                      ) : (
+                        <div className="space-y-1 text-xs text-slate-800">
+                          <div>
+                            <span className="text-slate-500 font-normal">SKILLS: </span>
+                            <span className="font-bold text-slate-900">
+                              {item.filters.skills.join(', ') || 'Any'}
+                            </span>
+                          </div>
+                          <div>
+                            <span className="text-slate-500 font-normal">LOCATION: </span>
+                            <span className="font-semibold text-slate-800">
+                              {item.filters.preferredLocations.join(', ') || 'N/A'}
+                            </span>
+                          </div>
+                          <div>
+                            <span className="text-slate-500 font-normal">EXPERIENCE: </span>
+                            <span className="font-semibold text-slate-800">
+                              {item.filters.minExperience || 0} - {item.filters.maxExperience || 'Max'} yrs
+                            </span>
+                          </div>
+                        </div>
+                      )}
 
-                    <div className="flex justify-end mt-2">
-                      <button
-                        type="button"
-                        onClick={() => onApplySavedSearch(item)}
-                        className="px-4 py-1.5 bg-[#265a7d] hover:bg-[#1f4864] text-white rounded text-xs font-semibold transition-colors shadow-2xs"
-                      >
-                        Apply search
-                      </button>
+                      <div className="flex justify-end mt-2">
+                        <button
+                          type="button"
+                          onClick={() => onApplySavedSearch(item)}
+                          className="px-4 py-1.5 bg-[#265a7d] hover:bg-[#1f4864] text-white rounded text-xs font-semibold transition-colors shadow-2xs"
+                        >
+                          Apply search
+                        </button>
+                      </div>
                     </div>
-                  </div>
-                ))
+                  ))
               )}
             </div>
 
